@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}通知中心 - 实验室安全管理系统{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">通知中心</h1>
+    <div>
+        <a href="{{ url_for('main.mark_all_notifications_read') }}" class="btn btn-secondary btn-sm">
+            全部标记已读
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">通知列表</h6>
+            </div>
+            <div class="card-body">
+                {% if notifications %}
+                <div class="list-group">
+                    {% for notification in notifications %}
+                    <a href="{{ url_for('main.mark_notification_read', id=notification.id) }}" 
+                       class="list-group-item list-group-item-action {% if not notification.is_read %}list-group-item-light{% endif %}">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">
+                                {% if not notification.is_read %}
+                                <span class="badge bg-primary me-2">新</span>
+                                {% endif %}
+                                {{ notification.title }}
+                            </h6>
+                            <small class="text-muted">{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-1">{{ notification.message }}</p>
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">
+                                类型: {{ notification.get_type_name() }}
+                            </small>
+                            <span class="badge bg-{{ 
+                                'danger' if notification.priority == 'urgent' 
+                                else 'warning' if notification.priority == 'high' 
+                                else 'primary' if notification.priority == 'normal' 
+                                else 'secondary' }}">
+                                {{ notification.get_priority_name() }}
+                            </span>
+                        </div>
+                    </a>
+                    {% endfor %}
+                </div>
+                
+                {% if pagination.pages > 1 %}
+                <nav class="mt-4" aria-label="Page navigation">
+                    <ul class="pagination justify-content-center">
+                        {% if pagination.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.notifications', page=pagination.prev_num) }}">
+                                上一页
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">上一页</span>
+                        </li>
+                        {% endif %}
+                        
+                        {% for page_num in pagination.iter_pages() %}
+                        {% if page_num %}
+                        {% if page_num != pagination.page %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.notifications', page=page_num) }}">
+                                {{ page_num }}
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ page_num }}</span>
+                        </li>
+                        {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                        
+                        {% if pagination.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('main.notifications', page=pagination.next_num) }}">
+                                下一页
+                            </a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">下一页</span>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                {% else %}
+                <div class="text-center py-5">
+                    <p class="text-muted">暂无通知</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

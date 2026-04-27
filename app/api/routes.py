@@ -923,3 +923,92 @@ def api_check_expiry():
     ReservationService.send_reservation_reminders()
     
     return json_success_response(message='过期检查和通知发送完成')
+
+@api.route('/scheduler/status', methods=['GET'])
+@api_login_required
+def api_get_scheduler_status():
+    if current_user.role not in ['admin', 'safety_manager']:
+        return json_error_response('无权限执行此操作', 403)
+    
+    from app.services.scheduler_service import scheduler_service
+    
+    jobs = scheduler_service.get_jobs()
+    
+    return json_success_response({
+        'is_running': scheduler_service.is_running(),
+        'jobs': jobs,
+        'job_count': len(jobs)
+    })
+
+@api.route('/scheduler/jobs', methods=['GET'])
+@api_login_required
+def api_get_scheduler_jobs():
+    if current_user.role not in ['admin', 'safety_manager']:
+        return json_error_response('无权限执行此操作', 403)
+    
+    from app.services.scheduler_service import scheduler_service
+    
+    jobs = scheduler_service.get_jobs()
+    
+    return json_success_response({
+        'jobs': jobs,
+        'count': len(jobs)
+    })
+
+@api.route('/scheduler/jobs/<job_id>/run', methods=['POST'])
+@api_login_required
+def api_run_job_manually(job_id):
+    if current_user.role not in ['admin', 'safety_manager']:
+        return json_error_response('无权限执行此操作', 403)
+    
+    from app.services.scheduler_service import scheduler_service
+    
+    success = scheduler_service.run_job_now(job_id)
+    
+    if success:
+        return json_success_response(message=f'任务 {job_id} 已手动执行')
+    else:
+        return json_error_response(f'任务 {job_id} 执行失败或不存在')
+
+@api.route('/scheduler/start', methods=['POST'])
+@api_login_required
+def api_start_scheduler():
+    if current_user.role != 'admin':
+        return json_error_response('无权限执行此操作', 403)
+    
+    from app.services.scheduler_service import scheduler_service
+    
+    scheduler_service.start()
+    
+    return json_success_response({
+        'is_running': scheduler_service.is_running()
+    }, '调度器已启动')
+
+@api.route('/scheduler/stop', methods=['POST'])
+@api_login_required
+def api_stop_scheduler():
+    if current_user.role != 'admin':
+        return json_error_response('无权限执行此操作', 403)
+    
+    from app.services.scheduler_service import scheduler_service
+    
+    scheduler_service.stop()
+    
+    return json_success_response({
+        'is_running': scheduler_service.is_running()
+    }, '调度器已停止')
+
+@api.route('/scheduler/jobs/<job_id>/remove', methods=['POST'])
+@api_login_required
+def api_remove_job(job_id):
+    if current_user.role != 'admin':
+        return json_error_response('无权限执行此操作', 403)
+    
+    from app.services.scheduler_service import scheduler_service
+    
+    success = scheduler_service.remove_job(job_id)
+    
+    if success:
+        return json_success_response(message=f'任务 {job_id} 已移除')
+    else:
+        return json_error_response(f'任务 {job_id} 不存在或移除失败')

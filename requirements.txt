@@ -8,3 +8,4 @@ Flask-Migrate==4.0.5
 python-dotenv==1.0.0
 Werkzeug==3.0.1
 SQLAlchemy==2.0.23
+APScheduler==3.10.4

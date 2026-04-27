@@ -4,6 +4,7 @@ from app.models import (
     HazardPhoto, SubmissionPhoto, SafetyBudget
 )
 from app.services.notification_service import NotificationService
+from app.services.duplicate_detection_service import DuplicateDetectionService
 from datetime import datetime, timedelta
 from sqlalchemy import and_, or_
 
@@ -77,12 +78,26 @@ class HazardService:
                 )
                 db.session.add(photo)
         
-        similar_hazards = submission.check_for_duplicates()
+        duplicate_result = DuplicateDetectionService.update_submission_duplicate_status(submission)
+        
+        similar_hazards = []
+        for match in duplicate_result.matches:
+            hazard_detail = DuplicateDetectionService.get_hazard_details_for_match(match.hazard_id)
+            if hazard_detail:
+                hazard_detail['match_confidence'] = match.confidence
+                hazard_detail['match_reason'] = match.match_reason
+                similar_hazards.append(hazard_detail)
+        
         db.session.commit()
         
         NotificationService.notify_review_required(submission)
         
-        return submission, similar_hazards
+        return submission, {
+            'is_duplicate': duplicate_result.is_duplicate,
+            'confidence': duplicate_result.confidence,
+            'matches': similar_hazards,
+            'details': duplicate_result.details
+        }
     
     @staticmethod
     def review_submission(submission_id, reviewer_id, approve, comments=None):

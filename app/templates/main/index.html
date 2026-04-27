@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 实验室安全管理系统{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-0 text-gray-800">仪表盘</h1>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            总隐患数
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.total_hazards }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            活跃隐患
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.active_hazards }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-danger shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-danger text-uppercase mb-1">
+                            逾期隐患
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.overdue_hazards }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            待办任务
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ stats.my_tasks }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if unread_notifications %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">未读通知</h6>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    {% for notification in unread_notifications %}
+                    <a href="{{ url_for('main.mark_notification_read', id=notification.id) }}" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h6 class="mb-1">{{ notification.title }}</h6>
+                            <small>{{ notification.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+                        <p class="mb-1">{{ notification.message[:100] }}{% if notification.message|length > 100 %}...{% endif %}</p>
+                        <span class="badge bg-{{ 'danger' if notification.priority == 'urgent' else 'warning' if notification.priority == 'high' else 'primary' }}">
+                            {{ notification.get_priority_name() }}
+                        </span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if recent_hazards %}
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 font-weight-bold text-primary">最近隐患</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>隐患标题</th>
+                                <th>实验室</th>
+                                <th>严重程度</th>
+                                <th>状态</th>
+                                <th>上报时间</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hazard in recent_hazards %}
+                            <tr>
+                                <td>{{ hazard.title }}</td>
+                                <td>{{ hazard.laboratory.name if hazard.laboratory else '未知' }}</td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if hazard.severity_level == 'critical' else 'warning' if hazard.severity_level == 'high' else 'info' if hazard.severity_level == 'medium' else 'success' }}">
+                                        {{ hazard.get_severity_name() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if hazard.status == 'closed' else 'warning' if hazard.status == 'rectification_in_progress' else 'danger' if hazard.is_overdue() else 'secondary' }}">
+                                        {{ hazard.get_status_name() }}
+                                        {% if hazard.is_overdue() %} (逾期){% endif %}
+                                    </span>
+                                </td>
+                                <td>{{ hazard.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

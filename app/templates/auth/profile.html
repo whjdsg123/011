@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}个人资料 - 实验室安全管理系统{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xl-4 col-lg-5">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">个人信息</h6>
+            </div>
+            <div class="card-body">
+                <div class="text-center">
+                    <div class="h5 mb-0 font-weight-bold text-gray-800">{{ user.real_name }}</div>
+                    <div class="text-gray-500 mb-3">{{ user.get_role_name() }}</div>
+                </div>
+                <hr>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">用户名:</div>
+                    <div class="col-sm-8">{{ user.username }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">邮箱:</div>
+                    <div class="col-sm-8">{{ user.email }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">手机号:</div>
+                    <div class="col-sm-8">{{ user.phone or '未设置' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">所属实验室:</div>
+                    <div class="col-sm-8">{{ user.laboratory.name if user.laboratory else '未分配' }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">账户状态:</div>
+                    <div class="col-sm-8">
+                        <span class="badge bg-{{ 'success' if user.is_active else 'danger' }}">
+                            {{ '正常' if user.is_active else '禁用' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">安全培训:</div>
+                    <div class="col-sm-8">
+                        {% if user.has_expired_training() %}
+                        <span class="badge bg-danger">已过期</span>
+                        {% else %}
+                        <span class="badge bg-success">正常</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-4 text-gray-500">注册时间:</div>
+                    <div class="col-sm-8">{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</div>
+                </div>
+                <hr>
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-primary btn-block">
+                    修改密码
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-8 col-lg-7">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">权限说明</h6>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered" width="100%" cellspacing="0">
+                        <thead>
+                            <tr>
+                                <th>权限名称</th>
+                                <th>说明</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% set permissions = user.PERMISSIONS.get(user.role, []) %}
+                            {% set all_permissions = {
+                                'administer_system': '系统管理',
+                                'manage_users': '用户管理',
+                                'view_all': '查看全部',
+                                'submit_hazard': '隐患上报',
+                                'conduct_inspection': '安全检查',
+                                'manage_reservation': '设备预约管理',
+                                'review_hazard': '隐患审核',
+                                'manage_budget': '预算管理',
+                                'approve_purchase': '采购审批',
+                                'view_lab_hazards': '查看本实验室隐患',
+                                'make_reservation': '设备预约',
+                                'view_own_notifications': '查看个人通知'
+                            } %}
+                            {% for perm_key, perm_name in all_permissions.items() %}
+                            <tr>
+                                <td>{{ perm_name }}</td>
+                                <td>{{ perm_key }}</td>
+                                <td>
+                                    {% if perm_key in permissions or user.role == 'admin' %}
+                                    <span class="badge bg-success">有权限</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">无权限</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

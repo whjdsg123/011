@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}注册 - 实验室安全管理系统{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-xl-8 col-lg-10">
+        <div class="card o-hidden border-0 shadow-lg my-5">
+            <div class="card-body p-0">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <div class="p-5">
+                            <div class="text-center">
+                                <h1 class="h4 text-gray-900 mb-4">创建账户</h1>
+                            </div>
+                            <form method="POST" action="{{ url_for('auth.register') }}">
+                                {{ form.hidden_tag() }}
+                                <div class="form-group row">
+                                    <div class="col-sm-6 mb-3 mb-sm-0">
+                                        {{ form.username.label(class="form-label") }}
+                                        {{ form.username(class="form-control form-control-user", placeholder="用户名") }}
+                                        {% for error in form.username.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-sm-6">
+                                        {{ form.real_name.label(class="form-label") }}
+                                        {{ form.real_name(class="form-control form-control-user", placeholder="真实姓名") }}
+                                        {% for error in form.real_name.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    {{ form.email.label(class="form-label") }}
+                                    {{ form.email(class="form-control form-control-user", placeholder="邮箱地址") }}
+                                    {% for error in form.email.errors %}
+                                    <small class="text-danger">{{ error }}</small>
+                                    {% endfor %}
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-6 mb-3 mb-sm-0">
+                                        {{ form.phone.label(class="form-label") }}
+                                        {{ form.phone(class="form-control form-control-user", placeholder="手机号") }}
+                                        {% for error in form.phone.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-sm-6">
+                                        {{ form.laboratory_id.label(class="form-label") }}
+                                        {{ form.laboratory_id(class="form-control form-control-user") }}
+                                        {% for error in form.laboratory_id.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                <div class="form-group row">
+                                    <div class="col-sm-6 mb-3 mb-sm-0">
+                                        {{ form.password.label(class="form-label") }}
+                                        {{ form.password(class="form-control form-control-user", placeholder="密码") }}
+                                        {% for error in form.password.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                    <div class="col-sm-6">
+                                        {{ form.password2.label(class="form-label") }}
+                                        {{ form.password2(class="form-control form-control-user", placeholder="确认密码") }}
+                                        {% for error in form.password2.errors %}
+                                        <small class="text-danger">{{ error }}</small>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {{ form.submit(class="btn btn-primary btn-user btn-block") }}
+                            </form>
+                            <hr>
+                            <div class="text-center">
+                                <a class="small" href="{{ url_for('auth.login') }}">已有账户？点击登录！</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
